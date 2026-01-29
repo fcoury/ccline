@@ -22,9 +22,46 @@ impl ContextWindowSegment {
 
 impl Segment for ContextWindowSegment {
     fn collect(&self, input: &InputData) -> Option<SegmentData> {
-        // Dynamically determine context limit based on current model ID
-        let context_limit = Self::get_context_limit_for_model(&input.model.id);
+        // If the payload provides context_window data directly, prefer it
+        if let Some(cw) = &input.context_window {
+            if let Some(used_pct) = cw.used_percentage {
+                let total_tokens = cw
+                    .total_input_tokens
+                    .unwrap_or(0)
+                    .saturating_add(cw.total_output_tokens.unwrap_or(0));
 
+                let percentage_display = if used_pct.fract() == 0.0 {
+                    format!("{:.0}%", used_pct)
+                } else {
+                    format!("{:.1}%", used_pct)
+                };
+
+                let tokens_display = format_token_count(total_tokens);
+
+                let mut metadata = HashMap::new();
+                metadata.insert("tokens".to_string(), total_tokens.to_string());
+                metadata.insert("percentage".to_string(), used_pct.to_string());
+                if let Some(input_tokens) = cw.total_input_tokens {
+                    metadata.insert("input_tokens".to_string(), input_tokens.to_string());
+                }
+                if let Some(output_tokens) = cw.total_output_tokens {
+                    metadata.insert("output_tokens".to_string(), output_tokens.to_string());
+                }
+                if let Some(remaining) = cw.remaining_percentage {
+                    metadata.insert("remaining_percentage".to_string(), remaining.to_string());
+                }
+                metadata.insert("model".to_string(), input.model.id.clone());
+
+                return Some(SegmentData {
+                    primary: format!("{} · {} tokens", percentage_display, tokens_display),
+                    secondary: String::new(),
+                    metadata,
+                });
+            }
+        }
+
+        // Fallback: compute from transcript file and model config
+        let context_limit = Self::get_context_limit_for_model(&input.model.id);
         let context_used_token_opt = parse_transcript_usage(&input.transcript_path);
 
         let (percentage_display, tokens_display) = match context_used_token_opt {
@@ -37,21 +74,9 @@ impl Segment for ContextWindowSegment {
                     format!("{:.1}%", context_used_rate)
                 };
 
-                let tokens = if context_used_token >= 1000 {
-                    let k_value = context_used_token as f64 / 1000.0;
-                    if k_value.fract() == 0.0 {
-                        format!("{}k", k_value as u32)
-                    } else {
-                        format!("{:.1}k", k_value)
-                    }
-                } else {
-                    context_used_token.to_string()
-                };
-
-                (percentage, tokens)
+                (percentage, format_token_count(context_used_token))
             }
             None => {
-                // No usage data available
                 ("-".to_string(), "-".to_string())
             }
         };
@@ -80,6 +105,19 @@ impl Segment for ContextWindowSegment {
 
     fn id(&self) -> SegmentId {
         SegmentId::ContextWindow
+    }
+}
+
+fn format_token_count(tokens: u32) -> String {
+    if tokens >= 1000 {
+        let k_value = tokens as f64 / 1000.0;
+        if k_value.fract() == 0.0 {
+            format!("{}k", k_value as u32)
+        } else {
+            format!("{:.1}k", k_value)
+        }
+    } else {
+        tokens.to_string()
     }
 }
 

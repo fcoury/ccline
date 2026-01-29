@@ -111,12 +111,25 @@ pub struct OutputStyle {
 }
 
 #[derive(Deserialize)]
+pub struct ContextWindowData {
+    #[serde(default)]
+    pub used_percentage: Option<f64>,
+    #[serde(default)]
+    pub remaining_percentage: Option<f64>,
+    #[serde(default)]
+    pub total_input_tokens: Option<u32>,
+    #[serde(default)]
+    pub total_output_tokens: Option<u32>,
+}
+
+#[derive(Deserialize)]
 pub struct InputData {
     pub model: Model,
     pub workspace: Workspace,
     pub transcript_path: String,
     pub cost: Option<Cost>,
     pub output_style: Option<OutputStyle>,
+    pub context_window: Option<ContextWindowData>,
 }
 
 // OpenAI-style nested token details
