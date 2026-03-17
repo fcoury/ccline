@@ -26,6 +26,8 @@ fn default_true() -> bool {
 // Data structures compatible with existing main.rs
 #[derive(Deserialize)]
 pub struct Model {
+    #[serde(default)]
+    pub id: String,
     pub display_name: String,
 }
 

@@ -130,6 +130,7 @@ mod tests {
         let segment = CostSegment::new(false);
         let input = InputData {
             model: Model {
+                id: "test-model".to_string(),
                 display_name: "test-model".to_string(),
             },
             workspace: Workspace {
