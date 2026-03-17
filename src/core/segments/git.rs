@@ -1,5 +1,6 @@
 use super::Segment;
 use crate::config::InputData;
+use crate::utils::icons;
 use std::process::Command;
 
 #[derive(Debug)]
@@ -175,7 +176,7 @@ impl GitSegment {
         let mut parts = Vec::new();
 
         // Branch name with Nerd Font branch icon
-        parts.push(format!("\u{f02a2} {}", info.branch));
+        parts.push(format!("{} {}", icons().git_branch, info.branch));
 
         // Status indicators using simple Unicode symbols
         match info.status {

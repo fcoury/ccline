@@ -5,7 +5,7 @@ use crate::billing::{
     BurnRateThresholds, ModelPricing,
 };
 use crate::config::InputData;
-use crate::utils::data_loader::DataLoader;
+use crate::utils::{data_loader::DataLoader, icons};
 
 pub struct BurnRateSegment {
     enabled: bool,
@@ -21,12 +21,13 @@ impl BurnRateSegment {
     }
 
     fn get_indicator(&self, tokens_per_minute: f64) -> &'static str {
+        let icons = icons();
         if tokens_per_minute > self.thresholds.high {
-            "\u{ef76}" // 🔥 Fire (Nerd Font)
+            icons.burn_high
         } else if tokens_per_minute > self.thresholds.medium {
-            "\u{f0e7}" // ⚡ Lightning bolt (Nerd Font)
+            icons.burn_medium
         } else {
-            "\u{f0e4}" // 📊 Dashboard/gauge (Nerd Font)
+            icons.burn_low
         }
     }
 
@@ -58,7 +59,7 @@ impl BurnRateSegment {
                 let indicator = self.get_indicator(rate.tokens_per_minute_for_indicator);
                 format!("{} ${:.2}/hr", indicator, rate.cost_per_hour)
             }
-            None => "\u{f0e4} —/hr".to_string(), // No data available
+            None => format!("{} —/hr", icons().burn_low), // No data available
         }
     }
 }
@@ -72,7 +73,7 @@ impl Segment for BurnRateSegment {
         // Handle potential errors gracefully
         match std::panic::catch_unwind(|| self.render_with_data(input)) {
             Ok(result) => result,
-            Err(_) => "\u{f0e4} —/hr".to_string(), // Error fallback
+            Err(_) => format!("{} —/hr", icons().burn_low), // Error fallback
         }
     }
 
@@ -91,6 +92,7 @@ mod tests {
         let segment = BurnRateSegment::new(false);
         let input = InputData {
             model: Model {
+                id: "test-model".to_string(),
                 display_name: "test-model".to_string(),
             },
             workspace: Workspace {
@@ -114,12 +116,12 @@ mod tests {
         let segment = BurnRateSegment::new(true);
 
         // Test high burn rate
-        assert_eq!(segment.get_indicator(6000.0), "\u{ef76}"); // Fire
+        assert_eq!(segment.get_indicator(6000.0), icons().burn_high);
 
         // Test medium burn rate
-        assert_eq!(segment.get_indicator(3000.0), "\u{f0e7}"); // Lightning
+        assert_eq!(segment.get_indicator(3000.0), icons().burn_medium);
 
         // Test normal burn rate
-        assert_eq!(segment.get_indicator(1000.0), "\u{f0e4}"); // Dashboard
+        assert_eq!(segment.get_indicator(1000.0), icons().burn_low);
     }
 }

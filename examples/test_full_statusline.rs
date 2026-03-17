@@ -21,6 +21,7 @@ fn main() {
     // Create test input data
     let input = InputData {
         model: Model {
+            id: "claude-3-5-sonnet-20241022".to_string(),
             display_name: "claude-3-5-sonnet-20241022".to_string(),
         },
         workspace: Workspace {

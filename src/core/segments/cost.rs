@@ -5,7 +5,7 @@ use crate::billing::{
     ModelPricing,
 };
 use crate::config::InputData;
-use crate::utils::{data_loader::DataLoader, transcript::extract_session_id};
+use crate::utils::{data_loader::DataLoader, icons, transcript::extract_session_id};
 use std::time::Instant;
 
 pub struct CostSegment {
@@ -64,17 +64,19 @@ impl CostSegment {
         timings.push(("B", block_start.elapsed().as_millis()));
 
         // Format basic output
+        let cost_icon = icons().cost;
         let cost_display = match active_block {
             Some(block) => format!(
-                "\u{f155} ${:.2} session · ${:.2} today · ${:.2} block ({})",
+                "{} ${:.2} session · ${:.2} today · ${:.2} block ({})",
+                cost_icon,
                 session_cost,
                 daily_total,
                 block.cost,
                 format_remaining_time(block.remaining_minutes)
             ),
             None => format!(
-                "\u{f155} ${:.2} session · ${:.2} today · No active block",
-                session_cost, daily_total
+                "{} ${:.2} session · ${:.2} today · No active block",
+                cost_icon, session_cost, daily_total
             ),
         };
 
@@ -108,7 +110,7 @@ impl Segment for CostSegment {
             Ok(result) => result,
             Err(_) => {
                 // Fallback display on error
-                "\u{f155} $0.00 session · $0.00 today · Error loading data".to_string()
+                format!("{} $0.00 session · $0.00 today · Error loading data", icons().cost)
             }
         }
     }
@@ -128,6 +130,7 @@ mod tests {
         let segment = CostSegment::new(false);
         let input = InputData {
             model: Model {
+                id: "test-model".to_string(),
                 display_name: "test-model".to_string(),
             },
             workspace: Workspace {
