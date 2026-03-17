@@ -1,5 +1,6 @@
 use super::Segment;
 use crate::config::{InputData, TranscriptEntry};
+use crate::utils::icons;
 use std::fs;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
@@ -45,8 +46,8 @@ impl Segment for UsageSegment {
         };
 
         format!(
-            "\u{f49b} {} · {} tokens",
-            percentage_display, tokens_display
+            "{} {} · {} tokens",
+            icons().usage, percentage_display, tokens_display
         )
     }
 

@@ -3,6 +3,7 @@ use crate::core::segments::{
     BurnRateSegment, CostSegment, DirectorySegment, GitSegment, ModelSegment, Segment,
     UpdateSegment, UsageSegment,
 };
+use crate::utils::icons;
 
 pub struct StatusLineGenerator {
     config: Config,
@@ -27,10 +28,11 @@ impl StatusLineGenerator {
             let dir_segment = DirectorySegment::new(true);
             let content = dir_segment.render(input);
             // Extract directory name without icon
-            let dir_name = content.trim_start_matches('\u{f024b}').trim_start();
+            let dir_icon = icons().directory;
+            let dir_name = content.trim_start_matches(dir_icon).trim_start();
             segments.push(format!(
-                "\x1b[1;33m\u{f024b}\x1b[0m \x1b[1;32m{}\x1b[0m",
-                dir_name
+                "\x1b[1;33m{}\x1b[0m \x1b[1;32m{}\x1b[0m",
+                dir_icon, dir_name
             ));
         }
 

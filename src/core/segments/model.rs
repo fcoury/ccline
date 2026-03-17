@@ -1,5 +1,6 @@
 use super::Segment;
 use crate::config::InputData;
+use crate::utils::icons;
 
 pub struct ModelSegment {
     enabled: bool,
@@ -18,7 +19,8 @@ impl Segment for ModelSegment {
         }
 
         format!(
-            "\u{e26d} {}",
+            "{} {}",
+            icons().model,
             self.format_model_name(&input.model.display_name)
         )
     }

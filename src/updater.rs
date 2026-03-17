@@ -44,13 +44,22 @@ pub struct UpdateState {
 impl UpdateState {
     /// Get status bar display text
     pub fn status_text(&self) -> Option<String> {
+        let icons = crate::utils::icons();
         match &self.status {
             #[cfg(feature = "self-update")]
-            UpdateStatus::Ready { version, .. } => Some(format!("\u{f06b0} Update v{}!", version)),
+            UpdateStatus::Ready { version, .. } => {
+                Some(format!("{} Update v{}!", icons.update_new, version))
+            }
             #[cfg(not(feature = "self-update"))]
-            UpdateStatus::Ready { version, .. } => Some(format!("\u{f06b0} Update v{}!", version)),
-            UpdateStatus::Downloading { progress } => Some(format!("\u{f01da} {}%", progress)),
-            UpdateStatus::Installing => Some("\u{f01da} Installing...".to_string()),
+            UpdateStatus::Ready { version, .. } => {
+                Some(format!("{} Update v{}!", icons.update_new, version))
+            }
+            UpdateStatus::Downloading { progress } => {
+                Some(format!("{} {}%", icons.update_spinner, progress))
+            }
+            UpdateStatus::Installing => {
+                Some(format!("{} Installing...", icons.update_spinner))
+            }
             #[cfg(feature = "self-update")]
             UpdateStatus::Completed {
                 version,
@@ -60,14 +69,14 @@ impl UpdateState {
                 let now = Utc::now();
                 let seconds_passed = now.signed_duration_since(*completed_at).num_seconds();
                 if seconds_passed < 10 {
-                    Some(format!("\u{f058} Updated v{}!", version))
+                    Some(format!("{} Updated v{}!", icons.update_ok, version))
                 } else {
                     None
                 }
             }
             #[cfg(not(feature = "self-update"))]
             UpdateStatus::Completed { version, .. } => {
-                Some(format!("\u{f058} Updated v{}!", version))
+                Some(format!("{} Updated v{}!", icons.update_ok, version))
             }
             _ => None,
         }
